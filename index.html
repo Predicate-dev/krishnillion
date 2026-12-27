@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krishnillion</title>
+<meta name="claude:search" content="A Krishna pastimes and Hindu scripture trivia game in the style of Krillion, covering the Vedas, Upanishads, Puranas, Ramayana, Mahabharata and Gita. Players answer seven open prompts with 25 seconds each, and rarer correct answers lift Govardhan Hill higher. Includes a daily round of seven, spelling correction, an archive of previous days, and a storm scene drawn like a miniature painting.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Rozha+One&display=swap">
+<style>
+/* Basohli miniature: monsoon teal sky, rani pink hill, flat haldi ground */
+:root{color-scheme:light;--storm:#12404a;--deep:#0b2c35;--haldi:#f6b91c;--rani:#c8346f;--milk:#fff6df;--ink:#2a1230;--leaf:#2f7a4d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--haldi);color:var(--ink);font:17px/1.5 Mukta,"Noto Sans",sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Rozha One",Georgia,serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0}button,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:48px;border:0;border-radius:6px;padding:8px 20px;font-weight:700;background:var(--haldi);color:var(--ink)}
+button.alt{background:none;box-shadow:inset 0 0 0 2px currentColor;color:inherit}
+button.dark{background:var(--ink);color:var(--milk)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 3px var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.wrap{max-width:760px;margin:auto;padding:32px 20px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#stage{background:var(--storm);color:var(--milk);display:flex;flex-direction:column;height:100vh;height:100svh;min-height:600px;max-height:960px;overflow:hidden}
+#stage{position:relative}#stage::before{content:'';position:absolute;inset:-120px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120'%3E%3Cpath d='M20 5l-8 28M62 18l-8 28M84 70l-8 28M38 78l-8 28' stroke='%23b9dcdc' stroke-width='1.4'/%3E%3C/svg%3E");opacity:var(--storm-p,.12);animation:fall .7s linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(120px)}}#stage.typing{height:calc(100svh - 300px);min-height:430px}#stage.typing #scene{min-height:130px}#scene{position:relative}
+#top{width:100%;max-width:680px;margin:auto;margin-block:0;padding:20px 20px 0;position:relative;z-index:1}
+#scene{flex:1;width:100%;min-height:240px;display:block}
+#home h1{font-size:clamp(46px,15vw,112px);line-height:.95}
+#home p{font-size:19px;max-width:34ch;margin:8px 0 18px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bar button{min-height:44px;padding:4px 14px}
+#days{display:flex;gap:6px}#days i{width:14px;height:20px;border-radius:7px 7px 2px 2px;background:#ffffff38}#days i.now{background:var(--milk)}#days i.hit{background:var(--haldi)}#days i.miss{background:none;box-shadow:inset 0 0 0 2px #ffffff80}
+#play h2{font-size:clamp(25px,6.6vw,38px);margin:14px 0;min-height:2.1em;display:flex;align-items:end}
+form{display:flex;gap:8px}
+#answer{flex:1;height:54px;border:0;border-radius:6px;background:var(--milk);color:var(--ink);padding:0 16px;font-size:20px;font-weight:600}
+form button{height:54px}
+#answer.no{animation:no .3s}@keyframes no{25%{translate:-8px}75%{translate:8px}}
+#clock{height:6px;background:#ffffff2e;border-radius:3px;margin-top:12px;overflow:hidden}#clock i{display:block;height:100%;width:100%;background:var(--haldi);transform-origin:left}
+#secs{font-weight:700;font-variant-numeric:tabular-nums;font-size:20px}
+#hint{min-height:3em;padding-top:6px}
+#card .big{font-size:clamp(34px,9vw,52px);margin-top:10px}
+#gotPts{font:400 44px/1 'Rozha One',serif;font-variant-numeric:tabular-nums;min-width:2.1em}#card .pts{display:flex;gap:10px;align-items:baseline;min-height:48px;font-size:20px;font-weight:700;color:var(--haldi)}
+#card .also b{color:var(--haldi)}#card .also{font-size:16px;margin:8px 0 12px}
+</style>
+<main id="stage">
+<div id="top">
+<section id="home"><h1>Krishnillion</h1><p>Seven prompts a day about Krishna and the world of shastra. The answer nobody else thinks of lifts the hill highest.</p>
+<div class="row"><button id="daily">Play today's seven</button><button id="past" class="alt">Previous days</button></div><p id="trouble" role="alert" style="font-size:16px;margin:8px 0 0"></p></section>
+<section id="play" hidden><div class="bar"><div id="days" role="img"></div><span id="secs"></span><button id="quit" class="alt">Leave</button></div>
+<div id="ask"><h2 id="prompt"></h2><form id="form" autocomplete="off"><input id="answer" aria-label="Your answer" placeholder="Type one answer" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60"><button id="send">Answer</button></form>
+<div id="clock"><i></i></div><p id="hint" aria-live="polite"></p></div>
+<div id="card" hidden><p class="big" id="gotName"></p><p class="pts"><span id="gotPts"></span><span id="gotTier"></span></p><p id="gotNote"></p><p class="also" id="also"></p><button id="next">Next day</button></div></section>
+</div>
+<svg id="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Krishna stands holding up Govardhan Hill on His little finger while villagers and cows shelter beneath it from the storm"></svg>
+</main>
+<style>
+#done{background:var(--haldi)}#done .big{font-size:clamp(44px,12vw,76px)}
+#done ol{list-style:none;margin:24px 0;padding:0}
+#done li{padding:14px 0;border-top:2px solid var(--ink)}
+#done li b{font-size:20px}#done li .l{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.m{height:10px;background:#2a12301f;margin:6px 0;border-radius:5px;overflow:hidden}.m i{display:block;height:100%;background:var(--rani)}
+#how{background:var(--haldi)}#how h2,#archive h2{font-size:34px;margin-bottom:12px}
+#tiers{margin:22px 0}#tiers div{display:grid;grid-template-columns:minmax(0,1fr) auto;padding:8px 14px;color:var(--milk);font-weight:700;margin-bottom:4px;border-radius:0 6px 6px 0;margin-left:-20px;padding-left:20px}
+#archive{background:var(--haldi)}#dates{list-style:none;padding:0;margin:20px 0}#dates li{border-top:2px solid var(--ink)}#dates button{width:100%;background:none;border-radius:0;display:flex;justify-content:space-between;align-items:center;padding:12px 0;min-height:56px;font-size:19px;text-align:left}#dates span{font-weight:400;font-size:17px}
+#hint .fix{font:400 25px/1.2 'Rozha One',serif;display:block;color:var(--haldi)}
+</style>
+<section id="done" hidden><div class="wrap"><p id="when"></p><p class="big" id="total"></p><p id="verdict"></p><ol id="list"></ol><div class="row"><button class="dark" id="copy">Copy result</button><button class="alt" id="again">Previous days</button><button class="alt" id="back">Home</button></div><p id="said" aria-live="polite"></p><p><button class="alt" id="appeal" hidden>Ask Claude to review rejected answers</button></p><div id="ruling" aria-live="polite"></div></div></section>
+<section id="archive" hidden><div class="wrap"><h2>Previous days</h2><p>Missed one? Play it any time. Or mix seven prompts from all the days so far.</p><div class="row" style="margin-top:16px"><button class="dark" id="mix">Play a mix</button><button class="alt" id="home2">Home</button></div><ol id="dates"></ol></div></section>
+<section id="how"><div class="wrap"><h2>Seven days, seven answers</h2><p>When Indra sent his storm, Krishna held Govardhan on the little finger of His left hand for seven days. The cowherd boys raised their sticks to help. Each prompt is one day, and each right answer raises a stick.</p><p style="margin-top:12px">Everyone gets the same seven each day. They start easy, move through Krishna's pastimes, and end with one hard one.</p>
+<div id="tiers"></div><p>You get 25 seconds. Wrong guesses are free, but your first correct answer locks in. If your spelling is close, you'll see a correction: press Confirm to take it, or keep typing. Obscure but correct is worth 85. Each prompt has just one 100: an answer few people think of, with a story everyone knows once they see it.</p></div></section>
+<script src="scene.js"></script><script src="config.js"></script><script src="sample.js"></script><script src="source.js"></script><script src="app.js"></script>
+</body></html>
