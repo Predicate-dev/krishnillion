@@ -4,7 +4,7 @@ const game = !API && typeof sampleSource !== "undefined" ? sampleSource : source
 const $ = i => document.getElementById(i), SECS = 25;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 // Six fixed levels, the same point values Krillion uses
-const TIERS = [[100, "One in a krishnillion"], [85, "Hidden jewel"], [60, "Deep cut"], [30, "Well read"], [15, "Temple favourite"], [10, "Everyone's first thought"]];
+const TIERS = [[100, "One in a krishnillion"], [85, "Hidden jewel"], [60, "Radharani's favourite"], [30, "Well read"], [15, "Temple favourite"], [10, "Everyone's first thought"]];
 const tier = p => TIERS.find(t => p >= t[0])[1];
 // Finished days live in this browser: { "2026-12-27": { prompts, got } }
 const store = { get() { try { return JSON.parse(localStorage.krishnillion || "{}"); } catch { return {}; } }, set(v) { try { localStorage.krishnillion = JSON.stringify(v); } catch {} } };
