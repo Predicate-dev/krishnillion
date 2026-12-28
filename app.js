@@ -4,7 +4,7 @@ const game = !API && typeof sampleSource !== "undefined" ? sampleSource : source
 const $ = i => document.getElementById(i), SECS = 25;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 // Six fixed levels, the same point values Krillion uses
-const TIERS = [[100, "One in a krishnillion"], [85, "Hidden jewel"], [60, "Radharani's favourite"], [30, "Well read"], [15, "Temple favourite"], [10, "Everyone's first thought"]];
+const TIERS = [[100, "One in a krishnillion"], [85, "Hidden jewel"], [60, "Radharani's favourite"], [30, "Well read"], [15, "Temple favourite"], [10, "Gopal Class"]];
 const tier = p => TIERS.find(t => p >= t[0])[1];
 // Finished days live in this browser: { "2026-12-27": { prompts, got } }
 const store = { get() { try { return JSON.parse(localStorage.krishnillion || "{}"); } catch { return {}; } }, set(v) { try { localStorage.krishnillion = JSON.stringify(v); } catch {} } };
@@ -20,8 +20,8 @@ function show() {
   on("home", v === "home"); on("play", v === "play"); on("done", v === "done"); on("archive", v === "archive"); on("how", v !== "play" && v !== "archive"); on("top", v === "home" || v === "play");
   const small = v === "done" || v === "archive"; $("stage").style.height = small ? "440px" : ""; $("stage").style.minHeight = small ? "0" : "";
   document.body.style.background = v === "play" ? "#0b2c35" : "";
-  if (v === "home" || v === "archive") { setScene(260, 4, [1, 1, 1, 1, 1, 1, 1]); setStorm(.3, true); $("daily").textContent = store.get()[today()] ? "See today's result" : "Play today's seven"; }
-  else { setScene(sum(S.got), S.got.length, S.got.map(g => g.name), fresh); if (!S.open) setStorm(0, true); }
+  if (v === "home" || v === "archive") { setScene(260, 4, [1, 1, 1, 1, 1, 1, 1], false, [60]); setStorm(.3, true); $("daily").textContent = store.get()[today()] ? "See today's result" : "Play today's seven"; }
+  else { setScene(sum(S.got), S.got.length, S.got.map(g => g.name), fresh, S.got.map(g => g.pts)); if (!S.open) setStorm(0, true); }
   if (v === "play") S.open ? ask() : card();
   if (v === "done") finish();
   if (v === "archive") archive();

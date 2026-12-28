@@ -1,7 +1,8 @@
 // The Govardhan painting, drawn as SVG.
 // setScene(points, day, sticks) lifts the hill, raises sticks and brings villagers in.
 // setStorm(0 to 1) drives rain, darkness, lightning and the flood.
-// climb(points, tick) is the reward: Krishna grows, the view pulls back, and the hill passes one sky after another.
+// climb(points, total, tick) is the reward: Krishna grows, the view pulls back, and the hill passes one sky after another.
+// Each answer also brings a crowd in under the hill, and a rarer answer brings a bigger one: see CROWD.
 {
 let sd = 7; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, r = (a, b) => a + R() * (b - a);
 const HALF = 235, BASE = 292;
@@ -66,6 +67,13 @@ const folk = [["w", 440, 0, 0, "#12404a", "#fff6df"], ["c", 708, 1, 0, "#c8346f"
 const person = ([t, x, front, day, c, v, pot], i) => { const f = x < 600 ? 1 : -1, k = skin[i % 3];
   const body = t === "w" ? woman(c, v, k, pot) : t === "e" ? elder(c, v, k) : t === "c" ? child(c, k) : cow(0, .5, 1, i % 2 ? "#fff6df" : "#e9c9a0").replace("translate(0 402)", "translate(0 0)");
   return `<g class="folk" data-day="${day}" style="--from:${f * -460}px"><g class="step"><g transform="translate(${x} ${front ? 409 : 396}) scale(${f * (front ? 1 : .94)} ${front ? 1 : .94})">${body}</g></g></g>`; };
+// The crowd: up to 100 more people on a bank behind the others. How many run in for an answer worth this much:
+const CROWD = { 0: 0, 10: 1, 15: 3, 30: 8, 60: 18, 85: 32, 100: 55 }, crowdOf = l => l.reduce((a, p) => a + (CROWD[p] || 0), 0);
+const man = (c, v, k) => `<path d="M-8-38Q-10-14-8 0H8Q10-16 8-38z" fill="${c}"/><path d="M-8-60Q0-64 8-60L8-36H-8z" fill="${k}"/><path d="M-8-59L7-37" stroke="${v}" stroke-width="4"/><circle cy="-68" r="7.500" fill="${k}"/><path d="M-9-70Q-9-81 1-80Q11-79 9-70Q0-74-9-70z" fill="${v}"/><circle cx="3" cy="-69" r="1.100" fill="#2a1230"/><path d="M6-56L13-72" stroke="${k}" stroke-width="4" stroke-linecap="round"/>`;
+const looks = [man("#fff6df", "#c8346f", skin[0]), woman("#c8346f", "#f6b91c", skin[1]), man("#12404a", "#fff6df", skin[2]), woman("#1b6478", "#e2719c", skin[0], 1), child("#f6b91c", skin[2]), elder("#fff6df", "#8d1f55", skin[1]), woman("#8d1f55", "#9ccf6a", skin[2]), man("#c8346f", "#f6b91c", skin[1]), woman("#f3e2b0", "#c8346f", skin[0]), child("#c8346f", skin[0]), man("#8d1f55", "#e2719c", skin[0]), woman("#12404a", "#fff6df", skin[1])];
+const crowd = [[16, 359, .56], [19, 367, .63], [21, 375, .7], [22, 383, .77], [22, 391, .84]].flatMap(([n, y, k], row) => Array.from({ length: n }, (_, i) => ({ x: 392 + (i + .5) * 416 / n + r(-5, 5), y: y + r(-2, 2), k, row, look: Math.floor(R() * looks.length), rank: R() * 5 + (4 - row) * .8 })));
+[...crowd].sort((a, b) => a.rank - b.rank).forEach((c, i) => c.rank = i);
+const bank = `<path d="M318 400Q350 356 412 352H788Q850 356 882 400z" fill="#276a43"/>`;
 const drops = (n, len) => { let rain = ""; for (let i = 0; i < n; i++) { const x = r(-40, 1240), y = r(-420, 420); rain += `M${x.toFixed()} ${y.toFixed()}l${-len * .3} ${len}`; if (y < 0) rain += `M${x.toFixed()} ${(y + 420).toFixed()}l${-len * .3} ${len}`; } return rain; };
 const wave = (y, a, w) => { let d = `M-1800 ${y}`; for (let x = -1800; x < 3000; x += w) d += `q${w / 4} ${-a} ${w / 2} 0t${w / 2} 0`; return d + "V640H-1800z"; };
 const swirl = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-60 20Q-70-6-42-8Q-38-32-10-26Q8-42 28-24Q56-28 54 0Q74 10 58 22M-34 8Q-22-8-8 4Q-10 14-18 10M8 2Q22-12 34 2Q32 12 24 8" fill="#1d5663" stroke="#6fa9ae" stroke-width="2.5" stroke-linecap="round"/>`;
@@ -89,6 +97,7 @@ document.getElementById("scene").innerHTML = `<style>
 #sun{transition:transform 2s,opacity 1.5s}.sky{opacity:0;transition:opacity .5s}.sky text{font:700 1px Mukta,sans-serif;fill:#fff6df}.stick{transition:transform .7s}
 #flash{opacity:0}#flash.on{animation:flash .9s ease-out}@keyframes flash{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
 .folk{transition:transform 2.6s cubic-bezier(.3,.2,.4,1),opacity .4s}.folk.out{transform:translateX(var(--from));opacity:0;transition:none}.folk.walk .step{animation:step .36s ease-in-out 7 alternate}@keyframes step{to{transform:translateY(-3px)}}
+.more{transition:transform 1.5s cubic-bezier(.2,.6,.3,1),opacity .3s}.more.out{transform:translateX(var(--from));opacity:0;transition:none}
 .sea{transition:transform .35s linear}.sea.drain{transition:transform 1.8s cubic-bezier(.4,0,.3,1)}.swell{animation:swell 3.4s linear infinite}.swell.b{animation-duration:5s;animation-direction:reverse}@keyframes swell{to{transform:translateX(120px)}}</style>
 <g id="sun"><circle cx="745" cy="66" r="34" fill="#f6b91c"/><circle cx="745" cy="66" r="44" fill="none" stroke="#f6b91c" stroke-width="3" stroke-dasharray="4 9"/></g>
 <g class="cam">${[[180,120,1.2],[360,70,.9],[850,90,1.1],[1040,140,1.3],[60,230,1],[1150,260,1]].map(a => swirl(...a)).join("")}${skies}</g>
@@ -99,6 +108,8 @@ ${[[130, 24, 1.6], [170, 34, 2], [230, 46, 2.4]].map(([n, l, w]) => `<g class="r
 <g id="hill"><g id="shelter"><path d="M${612 - HALF} ${BASE - 24}H${588 + HALF}V580H${612 - HALF}z" fill="#f6b91c"/>
 ${stickX.map(x => `<path class="stick" d="M${x} ${BASE}V${BASE + 165}" stroke="#7a3b1c" stroke-width="5" stroke-linecap="round"/>`).join("")}</g>
 <clipPath id="lip"><path d="${lip}"/></clipPath><clipPath id="low"><path d="M0 ${BASE - 24}H1200V600H0z"/></clipPath><path d="${under}" clip-path="url(#low)" fill="#6d1746"/><g clip-path="url(#lip)">${rocks}</g></g>
+<defs>${looks.map((l, i) => `<g id="look${i}">${l}</g>`).join("")}</defs>${bank}
+${crowd.map(c => `<g class="more out" data-rank="${c.rank}" style="--from:${c.x < 600 ? -420 : 420}px"><use href="#look${c.look}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${c.x < 600 ? c.k : -c.k} ${c.k})"/></g>`).join("")}
 <rect x="-1800" y="399" width="4800" height="200" fill="#2f7a4d"/>
 ${folk.map((p, i) => p[2] ? "" : person(p, i)).join("")}${stickX.map(boy).join("")}${cow(845, .75, -1, "#e9c9a0")}${cow(350, .75, 1)}
 <g transform="translate(588 ${GROUND})">${krishna}</g>
@@ -106,9 +117,10 @@ ${folk.map((p, i) => p[2] ? person(p, i) : "").join("")}
 <path d="${Array.from({ length: 80 }, (_, i) => `M${i * 15 + 4} 416l3-7 3 7`).join("")}" stroke="#9ccf6a" stroke-width="1.5" fill="none"/>
 <g class="sea" data-k="1"><g class="swell"><path d="${wave(424, 5, 120)}" fill="#2b7f9c" opacity=".8"/><path d="${wave(424, 5, 120).replace(/V640.*/, "")}" fill="none" stroke="#d8efef" stroke-width="2.5"/></g><g class="swell b"><path d="${wave(438, 4, 60).replace(/V640.*/, "")}" fill="none" stroke="#8cc4d2" stroke-width="2"/></g></g></g>
 <g id="petals">${Array.from({ length: 46 }, (_, i) => `<ellipse cx="${(i * 97 + 13) % 640 + 280}" cy="0" rx="4" ry="7" fill="${["#e2719c", "#fff6df", "#f6b91c"][i % 3]}" style="animation-delay:${-(i * .37 % 3.2).toFixed(2)}s"/>`).join("")}</g>`;
-const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], st = all(".stick"), people = all(".folk"), falls = all(".rain"), seas = all(".sea");
+const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], st = all(".stick"), people = all(".folk"), more = all(".more").sort((a, b) => a.dataset.rank - b.dataset.rank), falls = all(".rain"), seas = all(".sea");
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
 people.forEach(p => p.classList.add("out"));
+let here = 0; const gather = n => { n = Math.min(more.length, Math.round(n)); if (n === here) return; if (n > here) more[0].getBoundingClientRect(); more.forEach((e, i) => e.classList.toggle("out", i >= n)); here = n; };
 const cams = all(".cam"), skyEls = all(".sky");
 const hex = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
 // sky colour at each level: storm, thinning cloud, daylight, dusk, night, Goloka
@@ -125,7 +137,9 @@ const rest = pts => pts / 700 * 65;
 place(0); paint();
 const settle = (pts, ms = 900) => { const from = lift, h = high; skyEls.forEach(e => e.style.opacity = 0); $("#petals").style.opacity = 0;
   return tween(ms, k => { place(from + (rest(pts) - from) * soft(k)); high = h * (1 - soft(k)); paint(); }); };
-window.setScene = (pts, day, sticks, hold) => {
+// got: the points of each answer so far, for the crowd. hold: the last one is about to climb, so its people wait.
+window.setScene = (pts, day, sticks, hold, got = []) => {
+  gather(crowdOf(hold ? got.slice(0, -1) : got));
   clear = day > 6; $("#sun").style.opacity = clear ? 1 : 0; $("#sun").style.transform = clear ? "none" : "translateY(160px)";
   st.forEach((e, i) => e.style.transform = sticks[i] ? "none" : "translateY(300px)");
   // newcomers walk in from the storm; a new game sends everyone back out
@@ -136,11 +150,11 @@ window.setScene = (pts, day, sticks, hold) => {
 };
 // pts: this answer. total: the score so far, where the hill comes to rest. tick(n) gets the running count.
 window.climb = async (pts, total, tick) => {
-  const from = lift, to = height(pts); let n = -1;
-  const up = await tween(700 + pts * 26, k => { const p = pts * (1 - (1 - k) ** 1.7); high = p; paint(); place(from + (to - from) * (pts ? height(p) / to : 0));
+  const from = lift, to = height(pts), were = here, join = CROWD[pts] || 0; let n = -1;
+  const up = await tween(700 + pts * 26, k => { const p = pts * (1 - (1 - k) ** 1.7); high = p; paint(); gather(were + join * k); place(from + (to - from) * (pts ? height(p) / to : 0));
     skyEls.forEach(e => { const l = +e.dataset.p; e.style.opacity = p >= l * .72 && l <= pts ? 1 : 0; }); if (Math.floor(p) !== n) tick(n = Math.floor(p)); });
   if (!up) return;
-  tick(pts); if (pts >= 85) $("#petals").style.opacity = pts === 100 ? 1 : .45;
+  gather(were + join); tick(pts); if (pts >= 85) $("#petals").style.opacity = pts === 100 ? 1 : .45;
   if (await tween(pts >= 85 ? 1900 : 900, () => {})) settle(total, 700 + pts * 9);
 };
 // p: 0 light rain, 1 the full deluge. drain: the water runs off after an answer.
