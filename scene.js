@@ -6,20 +6,22 @@
 {
 let sd = 7; const R = () => (sd = sd * 16807 % 2147483647) / 2147483647, r = (a, b) => a + R() * (b - a);
 const HALF = 235, BASE = 292;
-// mound: rows of rounded Pahari-style rocks, back to front
+// mound: rows of rounded Pahari-style rocks, back to front, in the sandstone colours of the real Govardhan with scrub growing between them
 let rocks = "";
-const pinks = ["#e2719c", "#d4527f", "#c8346f", "#b3295f", "#e58fae", "#a9437f"];
-const tree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 0Q0-14-1-24h3Q2-12 3 0z" fill="#4a2338"/><ellipse cy="-34" rx="15" ry="18" fill="${c}"/>${[[-7,-38],[0,-46],[7,-38],[-4,-29],[5,-28],[0,-37]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#9ccf6a"/>`).join("")}</g>`;
+const stones = ["#b98d5f", "#a5784b", "#8e6640", "#c9a377", "#9b8468", "#7f6146"];
+const scrub = (x, y, c) => `<path transform="translate(${x} ${y})" d="M-13 5Q-15-4-8-5Q-6-12 0-9Q6-13 9-5Q15-4 13 5z" fill="${c}"/>`;
+const tree = (x, y, s, c) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M-2 0Q0-14-1-24h3Q2-12 3 0z" fill="#4a3423"/><ellipse cy="-34" rx="15" ry="18" fill="${c}"/>${[[-7,-38],[0,-46],[7,-38],[-4,-29],[5,-28],[0,-37]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="#9ccf6a"/>`).join("")}</g>`;
 for (let row = 0; row < 6; row++) {
   const w = HALF * Math.sqrt((row + 1) / 6), y = BASE - 132 + row * 25, n = Math.ceil(w / 21);
   for (let i = 0; i <= n; i++) {
     const x = 600 - w + 2 * w * i / n + r(-6, 6), k = Math.abs(x - 600) / HALF, yy = y + k * k * 34 + r(-5, 5), W = r(20, 32), H = r(26, 40);
-    if (R() < (row < 2 ? .5 : .24) && row < 5) rocks += tree(x.toFixed(), (yy - H * .55).toFixed(), r(.6, .95).toFixed(2), R() < .5 ? "#2f7a4d" : "#1f5f4a");
-    const c = pinks[Math.floor(R() * 6)];
-    rocks += `<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)})"><path d="M${-W} 34Q${-W - 3} ${-H * .5} ${-W * .3} ${-H}Q${W * .6} ${-H * 1.05} ${W} ${-H * .2}Q${W + 4} 10 ${W} 34z" fill="${c}" stroke="#6d1746" stroke-width="1.5"/><path d="M${-W * .62} 10Q${-W * .6} ${-H * .45} ${-W * .1} ${-H * .72}" fill="none" stroke="#ffd0dc" stroke-width="2.5" stroke-linecap="round" opacity=".7"/></g>`;
+    if (R() < (row < 2 ? .55 : .32) && row < 5) rocks += tree(x.toFixed(), (yy - H * .55).toFixed(), r(.6, .95).toFixed(2), R() < .5 ? "#2f7a4d" : "#1f5f4a");
+    const c = stones[Math.floor(R() * 6)];
+    rocks += `<g transform="translate(${x.toFixed(1)} ${yy.toFixed(1)})"><path d="M${-W} 34Q${-W - 3} ${-H * .5} ${-W * .3} ${-H}Q${W * .6} ${-H * 1.05} ${W} ${-H * .2}Q${W + 4} 10 ${W} 34z" fill="${c}" stroke="#4d3521" stroke-width="1.5"/><path d="M${-W * .62} 10Q${-W * .6} ${-H * .45} ${-W * .1} ${-H * .72}" fill="none" stroke="#ecd6b4" stroke-width="2.5" stroke-linecap="round" opacity=".55"/><path d="M${W * .15} ${-H * .5}l${W * .22} ${H * .3}l${-W * .08} ${H * .3}" fill="none" stroke="#4d3521" stroke-width="1.2" stroke-linecap="round" opacity=".5"/></g>`;
+    if (R() < .3) rocks += scrub((x + r(-14, 14)).toFixed(), (yy + r(0, 10)).toFixed(), ["#5f7d3a", "#7d8f45", "#3f6b3c"][Math.floor(R() * 3)]);
   }
 }
-// broken rock underside: the pink rocks are clipped to it, with a darker layer hanging just below
+// broken rock underside: the rocks are clipped to it, with a darker layer hanging just below
 const edge = (dy, amp) => { let d = `M${600 - HALF + 6} 0V${BASE - 30}`; for (let i = 0; i <= 18; i++) { const x = 600 - HALF + 4 + i * (2 * HALF - 8) / 18, k = Math.abs(x - 600) / HALF; d += `L${x.toFixed()} ${(BASE + dy - k ** 4 * 22 + (i % 2 ? amp : -amp) * r(.4, 1)).toFixed()}`; } return d + `L${600 + HALF - 6} ${BASE - 30}V0z`; };
 const lip = edge(-8, 5), under = edge(6, 7);
 const stickX = [430, 474, 520, 676, 722, 768, 560];
@@ -63,7 +65,7 @@ const skin = ["#a35c3e", "#8a4b34", "#c07a52"];
 const woman = (c, v, k, pot) => `<path d="M-8-44Q-13-20-12 0H11Q12-22 7-44z" fill="${c}"/><path d="M-11-6H11" stroke="${v}" stroke-width="3"/><path d="M-7-58Q0-62 7-58L8-40H-8z" fill="${v}"/><circle cy="-66" r="7.500" fill="${k}"/><path d="M-8-60Q-12-77 0-77Q11-77 8-62L10-38L5-40Q9-70 1-72Q-6-72-7-60z" fill="${v}"/><circle cx="2" cy="-66" r="1.1" fill="#2a1230"/><circle cx="1" cy="-70" r="1" fill="#c8346f"/><path d="M-5-54Q2-44 9-50" stroke="${k}" stroke-width="4" fill="none"/>${pot ? `<path d="M-7-80Q-9-92 0-92Q9-92 7-80Q0-76-7-80z" fill="#b8652f"/><path d="M-5-93H5" stroke="#7a3b1c" stroke-width="3"/>` : ""}`;
 const elder = (c, v, k) => `<path d="M-9-40Q-12-14-9 0H8Q11-18 8-40z" fill="${c}"/><path d="M-9-60Q0-64 8-60L9-36H-10z" fill="${v}"/><circle cy="-68" r="7.500" fill="${k}"/><path d="M-6-65Q0-50 6-65Q0-61-6-65z" fill="#fff"/><path d="M-9-70Q-9-81 1-80Q11-79 9-70Q0-74-9-70z" fill="#fff6df"/><circle cx="3" cy="-69" r="1.100" fill="#2a1230"/><path d="M5-54L13-44" stroke="${k}" stroke-width="4"/><path d="M13-54V0" stroke="#7a3b1c" stroke-width="3"/>`;
 const child = (c, k) => `<path d="M-4-14V0M4-14V0" stroke="${k}" stroke-width="4"/><path d="M-6-20H6L7-9H-7z" fill="${c}"/><path d="M-5-34H5L6-19H-6z" fill="${k}"/><circle cy="-41" r="7" fill="${k}"/><path d="M-7-41Q-8-50 0-49Q8-50 7-42Q0-46-7-41z" fill="#1c1430"/><circle cy="-51" r="2.500" fill="#1c1430"/><circle cx="2.500" cy="-40" r="1" fill="#2a1230"/><path d="M4-31L10-40" stroke="${k}" stroke-width="3.200"/>`;
-const folk = [["w", 440, 0, 0, "#12404a", "#fff6df"], ["c", 708, 1, 0, "#c8346f"], ["e", 757, 0, 1, "#fff6df", "#c8346f"], ["w", 485, 0, 1, "#c8346f", "#f3e2b0", 1], ["c", 484, 1, 2, "#2f7a4d"], ["w", 711, 0, 2, "#2f7a4d", "#e2719c"], ["k", 540, 1, 2], ["w", 398, 0, 3, "#8d1f55", "#9ccf6a"], ["e", 664, 0, 3, "#e2719c", "#fff6df"], ["c", 758, 1, 3, "#12404a"], ["w", 803, 0, 4, "#c8346f", "#fff6df", 1], ["c", 440, 1, 4, "#c8346f"], ["w", 530, 0, 4, "#2f7a4d", "#fff6df"], ["e", 421, 0, 5, "#12404a", "#e2719c"], ["k", 672, 1, 5], ["w", 736, 0, 5, "#12404a", "#e2719c"], ["c", 398, 1, 5, "#12404a"], ["w", 780, 0, 6, "#8d1f55", "#fff6df", 1], ["w", 463, 0, 6, "#2f7a4d", "#e2719c"], ["c", 800, 1, 6, "#c8346f"], ["c", 462, 1, 6, "#8d1f55"]];
+const folk = [["w", 440, 0, 0, "#12404a", "#fff6df"], ["c", 708, 1, 0, "#c8346f"], ["e", 757, 0, 1, "#fff6df", "#c8346f"], ["w", 485, 0, 1, "#c8346f", "#f3e2b0", 1], ["c", 484, 1, 2, "#2f7a4d"], ["w", 711, 0, 2, "#2f7a4d", "#e2719c"], ["k", 540, 1, 2], ["w", 398, 0, 3, "#8d1f55", "#9ccf6a"], ["e", 664, 0, 3, "#e2719c", "#fff6df"], ["c", 758, 1, 3, "#12404a"], ["w", 796, 0, 4, "#c8346f", "#fff6df", 1], ["c", 440, 1, 4, "#c8346f"], ["w", 530, 0, 4, "#2f7a4d", "#fff6df"], ["e", 421, 0, 5, "#12404a", "#e2719c"], ["k", 672, 1, 5], ["w", 736, 0, 5, "#12404a", "#e2719c"], ["c", 398, 1, 5, "#12404a"], ["w", 780, 0, 6, "#8d1f55", "#fff6df", 1], ["w", 463, 0, 6, "#2f7a4d", "#e2719c"], ["c", 744, 1, 6, "#c8346f"], ["c", 462, 1, 6, "#8d1f55"]];
 const person = ([t, x, front, day, c, v, pot], i) => { const f = x < 600 ? 1 : -1, k = skin[i % 3];
   const body = t === "w" ? woman(c, v, k, pot) : t === "e" ? elder(c, v, k) : t === "c" ? child(c, k) : cow(0, .5, 1, i % 2 ? "#fff6df" : "#e9c9a0").replace("translate(0 402)", "translate(0 0)");
   return `<g class="folk" data-day="${day}" style="--from:${f * -460}px"><g class="step"><g transform="translate(${x} ${front ? 409 : 396}) scale(${f * (front ? 1 : .94)} ${front ? 1 : .94})">${body}</g></g></g>`; };
@@ -73,7 +75,7 @@ const man = (c, v, k) => `<path d="M-8-38Q-10-14-8 0H8Q10-16 8-38z" fill="${c}"/
 const looks = [man("#fff6df", "#c8346f", skin[0]), woman("#c8346f", "#f6b91c", skin[1]), man("#12404a", "#fff6df", skin[2]), woman("#1b6478", "#e2719c", skin[0], 1), child("#f6b91c", skin[2]), elder("#fff6df", "#8d1f55", skin[1]), woman("#8d1f55", "#9ccf6a", skin[2]), man("#c8346f", "#f6b91c", skin[1]), woman("#f3e2b0", "#c8346f", skin[0]), child("#c8346f", skin[0]), man("#8d1f55", "#e2719c", skin[0]), woman("#12404a", "#fff6df", skin[1])];
 const crowd = [[16, 359, .56], [19, 367, .63], [21, 375, .7], [22, 383, .77], [22, 391, .84]].flatMap(([n, y, k], row) => Array.from({ length: n }, (_, i) => ({ x: 392 + (i + .5) * 416 / n + r(-5, 5), y: y + r(-2, 2), k, row, look: Math.floor(R() * looks.length), rank: R() * 5 + (4 - row) * .8 })));
 [...crowd].sort((a, b) => a.rank - b.rank).forEach((c, i) => c.rank = i);
-const bank = `<path d="M318 400Q350 356 412 352H788Q850 356 882 400z" fill="#276a43"/>`;
+const bank = `<path d="M340 400Q360 356 404 352H796Q840 356 860 400z" fill="#276a43"/>`;
 const drops = (n, len) => { let rain = ""; for (let i = 0; i < n; i++) { const x = r(-40, 1240), y = r(-420, 420); rain += `M${x.toFixed()} ${y.toFixed()}l${-len * .3} ${len}`; if (y < 0) rain += `M${x.toFixed()} ${(y + 420).toFixed()}l${-len * .3} ${len}`; } return rain; };
 const wave = (y, a, w) => { let d = `M-1800 ${y}`; for (let x = -1800; x < 3000; x += w) d += `q${w / 4} ${-a} ${w / 2} 0t${w / 2} 0`; return d + "V640H-1800z"; };
 const swirl = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-60 20Q-70-6-42-8Q-38-32-10-26Q8-42 28-24Q56-28 54 0Q74 10 58 22M-34 8Q-22-8-8 4Q-10 14-18 10M8 2Q22-12 34 2Q32 12 24 8" fill="#1d5663" stroke="#6fa9ae" stroke-width="2.5" stroke-linecap="round"/>`;
@@ -107,11 +109,11 @@ ${[[130, 24, 1.6], [170, 34, 2], [230, 46, 2.4]].map(([n, l, w]) => `<g class="r
 <g class="sea" data-k=".8"><g class="swell b"><path d="${wave(414, 6, 120)}" fill="#1d5f78"/></g></g>
 <g id="hill"><g id="shelter"><path d="M${612 - HALF} ${BASE - 24}H${588 + HALF}V580H${612 - HALF}z" fill="#f6b91c"/>
 ${stickX.map(x => `<path class="stick" d="M${x} ${BASE}V${BASE + 165}" stroke="#7a3b1c" stroke-width="5" stroke-linecap="round"/>`).join("")}</g>
-<clipPath id="lip"><path d="${lip}"/></clipPath><clipPath id="low"><path d="M0 ${BASE - 24}H1200V600H0z"/></clipPath><path d="${under}" clip-path="url(#low)" fill="#6d1746"/><g clip-path="url(#lip)">${rocks}</g></g>
+<clipPath id="lip"><path d="${lip}"/></clipPath><clipPath id="low"><path d="M0 ${BASE - 24}H1200V600H0z"/></clipPath><path d="${under}" clip-path="url(#low)" fill="#4a3423"/><g clip-path="url(#lip)">${rocks}</g></g>
 <defs>${looks.map((l, i) => `<g id="look${i}">${l}</g>`).join("")}</defs>${bank}
 ${crowd.map(c => `<g class="more out" data-rank="${c.rank}" style="--from:${c.x < 600 ? -420 : 420}px"><use href="#look${c.look}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${c.x < 600 ? c.k : -c.k} ${c.k})"/></g>`).join("")}
 <rect x="-1800" y="399" width="4800" height="200" fill="#2f7a4d"/>
-${folk.map((p, i) => p[2] ? "" : person(p, i)).join("")}${stickX.map(boy).join("")}${cow(845, .75, -1, "#e9c9a0")}${cow(350, .75, 1)}
+${folk.map((p, i) => p[2] ? "" : person(p, i)).join("")}${stickX.map(boy).join("")}${cow(782, .75, -1, "#e9c9a0")}${cow(418, .75, 1)}
 <g transform="translate(588 ${GROUND})">${krishna}</g>
 ${folk.map((p, i) => p[2] ? person(p, i) : "").join("")}
 <path d="${Array.from({ length: 80 }, (_, i) => `M${i * 15 + 4} 416l3-7 3 7`).join("")}" stroke="#9ccf6a" stroke-width="1.5" fill="none"/>

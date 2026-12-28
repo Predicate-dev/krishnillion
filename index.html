@@ -5,7 +5,7 @@
 <meta name="claude:search" content="A Krishna pastimes and Hindu scripture trivia game in the style of Krillion, covering the Vedas, Upanishads, Puranas, Ramayana, Mahabharata and Gita. Players answer seven open prompts with 25 seconds each, and rarer correct answers lift Govardhan Hill higher. Includes a daily round of seven, spelling correction, an archive of previous days, and a storm scene drawn like a miniature painting.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=Rozha+One&display=swap">
 <style>
-/* Basohli miniature: monsoon teal sky, rani pink hill, flat haldi ground */
+/* Basohli miniature: monsoon teal sky, sandstone hill, flat haldi ground */
 :root{color-scheme:light;--storm:#12404a;--deep:#0b2c35;--haldi:#f6b91c;--rani:#c8346f;--milk:#fff6df;--ink:#2a1230;--leaf:#2f7a4d}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--haldi);color:var(--ink);font:17px/1.5 Mukta,"Noto Sans",sans-serif;overflow-x:clip}
@@ -21,12 +21,23 @@ button.dark{background:var(--ink);color:var(--milk)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#stage{background:var(--storm);color:var(--milk);display:flex;flex-direction:column;height:100vh;height:100svh;min-height:600px;max-height:960px;overflow:hidden}
+#stage{background:var(--storm);color:var(--milk);display:flex;flex-direction:column;height:100vh;height:100svh;min-height:600px;overflow:hidden}
 #stage{position:relative}#stage::before{content:'';position:absolute;inset:-120px 0 0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='120'%3E%3Cpath d='M20 5l-8 28M62 18l-8 28M84 70l-8 28M38 78l-8 28' stroke='%23b9dcdc' stroke-width='1.4'/%3E%3C/svg%3E");opacity:var(--storm-p,.12);animation:fall .7s linear infinite;pointer-events:none}@keyframes fall{to{transform:translateY(120px)}}#stage.typing{height:calc(100svh - 300px);min-height:430px}#stage.typing #scene{min-height:130px}#scene{position:relative}
+/* Storm clouds and lightning around the title, home screen only */
+#sky{position:absolute;inset:0 0 auto;height:330px;pointer-events:none;overflow:hidden}
+#sky svg{position:absolute;overflow:visible}#sky .c{animation:drift 13s ease-in-out infinite alternate}#sky .c.r{animation-duration:17s;animation-direction:alternate-reverse}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
+#sky .b{width:74px;height:150px;opacity:0;animation:strike 9s linear infinite}@keyframes strike{0%,2.5%{opacity:0}3%{opacity:1}5.5%{opacity:.55}6.5%{opacity:.95}13%,100%{opacity:0}}
+#sky .g{position:absolute;width:520px;height:330px;opacity:0;background:radial-gradient(closest-side,#d8efef66,#d8efef00);animation:strike 9s linear infinite}
+#sky .two{animation-delay:4.6s}
+@media (prefers-reduced-motion:reduce){#sky .b{opacity:.85}}
+#down{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:var(--ink);color:var(--milk);display:grid;place-items:center;box-shadow:0 3px 0 #0003;transition:opacity .3s,visibility .3s;animation:bob 1.8s ease-in-out infinite}#down.gone{opacity:0;visibility:hidden}@keyframes bob{50%{transform:translateY(7px)}}
+@media (max-width:1000px){#home{padding-top:66px}#sky svg.c:nth-of-type(n){top:10px!important}#sky svg.c{width:112px!important}
+#sky .c:nth-of-type(4){left:3%!important}#sky .c:nth-of-type(5){left:41%!important;top:4px!important;width:84px!important}#sky .c:nth-of-type(6){left:70%!important}#sky .c:nth-of-type(7){display:none}
+#sky .b{width:36px;height:70px;top:10px!important}#sky .b.one{left:32%!important}#sky .b.two{left:62%!important}#sky .g{width:320px;height:240px}#sky .g:not(.two){left:-20%!important}#sky .g.two{left:45%!important}}
 #top{width:100%;max-width:680px;margin:auto;margin-block:0;padding:20px 20px 0;position:relative;z-index:1}
 #scene{flex:1;width:100%;min-height:240px;display:block}
 #home h1{font-size:clamp(46px,15vw,112px);line-height:.95}
-#home p{font-size:19px;max-width:34ch;margin:8px 0 18px}
+#home p{font-size:clamp(19px,5.4vw,24px);line-height:1.3;margin:8px 0 18px}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bar button{min-height:44px;padding:4px 14px}
 #days{display:flex;gap:6px}#days i{width:14px;height:20px;border-radius:7px 7px 2px 2px;background:#ffffff38}#days i.now{background:var(--milk)}#days i.hit{background:var(--haldi)}#days i.miss{background:none;box-shadow:inset 0 0 0 2px #ffffff80}
@@ -44,8 +55,18 @@ form button{height:54px}
 #card .also b{color:var(--haldi)}#card .also{font-size:16px;margin:8px 0 12px}
 </style>
 <main id="stage">
+<div id="sky" aria-hidden="true">
+<svg width="0" height="0"><defs><g id="cloud"><path d="M-60 20Q-70-6-42-8Q-38-32-10-26Q8-42 28-24Q56-28 54 0Q74 10 58 22M-34 8Q-22-8-8 4Q-10 14-18 10M8 2Q22-12 34 2Q32 12 24 8" fill="#1d5663" stroke="#6fa9ae" stroke-width="2.5" stroke-linecap="round"/></g></defs></svg>
+<div class="g" style="left:calc(50% - 680px);top:-60px"></div><div class="g two" style="left:calc(50% + 170px);top:-60px"></div>
+<svg class="b one" viewBox="0 0 74 150" style="left:calc(50% - 505px);top:100px"><path d="M44 0L14 66H36L18 104L34 108L8 150" fill="none" stroke="#fff6df" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 66L60 88L52 112" fill="none" stroke="#fff6df" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<svg class="b two" viewBox="0 0 74 150" style="left:calc(50% + 440px);top:96px;transform:scaleX(-1)"><path d="M44 0L14 66H36L18 104L34 108L8 150" fill="none" stroke="#fff6df" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/><path d="M36 66L60 88L52 112" fill="none" stroke="#fff6df" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<svg class="c" viewBox="-66 -38 134 62" style="width:230px;left:calc(50% - 600px);top:14px"><use href="#cloud"/></svg>
+<svg class="c r" viewBox="-66 -38 134 62" style="width:150px;left:calc(50% - 790px);top:130px"><use href="#cloud"/></svg>
+<svg class="c r" viewBox="-66 -38 134 62" style="width:250px;left:calc(50% + 365px);top:8px"><use href="#cloud"/></svg>
+<svg class="c" viewBox="-66 -38 134 62" style="width:160px;left:calc(50% + 620px);top:136px"><use href="#cloud"/></svg>
+</div>
 <div id="top">
-<section id="home"><h1>Krishnillion</h1><p>Seven prompts a day about Krishna and the world of shastra. The answer nobody else thinks of lifts the hill highest.</p>
+<section id="home"><h1>Krishnillion</h1><p>Rarer answers lift the hill higher</p>
 <div class="row"><button id="daily">Play today's seven</button><button id="past" class="alt">Previous days</button></div><p id="trouble" role="alert" style="font-size:16px;margin:8px 0 0"></p></section>
 <section id="play" hidden><div class="bar"><div class="lead"><b id="day"></b><div id="days" role="img"></div></div><span id="secs"></span><button id="quit" class="alt">Leave</button></div>
 <div id="ask"><h2 id="prompt"></h2><form id="form" autocomplete="off"><input id="answer" aria-label="Your answer" placeholder="Type one answer" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60"><button id="send">Answer</button></form>
@@ -54,6 +75,7 @@ form button{height:54px}
 </div>
 <svg id="scene" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Krishna stands holding up Govardhan Hill on His little finger while villagers and cows shelter beneath it from the storm"></svg>
 </main>
+<button id="down" aria-label="Scroll down to how it works"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 8l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <style>
 #done{background:var(--haldi)}#done .big{font-size:clamp(44px,12vw,76px)}
 #done ol{list-style:none;margin:24px 0;padding:0}

@@ -4,7 +4,7 @@ const game = !API && typeof sampleSource !== "undefined" ? sampleSource : source
 const $ = i => document.getElementById(i), SECS = 25;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 // Six fixed levels, the same point values Krillion uses
-const TIERS = [[100, "One in a krishnillion"], [85, "Hidden jewel"], [60, "Radharani's favourite"], [30, "Well read"], [15, "Temple favourite"], [10, "Gopal Class"]];
+const TIERS = [[100, "One in a krishnillion"], [85, "Hidden jewel"], [60, "Radharani's favorite"], [30, "Well read"], [15, "Temple favorite"], [10, "Gopal Class"]];
 const tier = p => TIERS.find(t => p >= t[0])[1];
 // Finished days live in this browser: { "2026-12-27": { prompts, got } }
 const store = { get() { try { return JSON.parse(localStorage.krishnillion || "{}"); } catch { return {}; } }, set(v) { try { localStorage.krishnillion = JSON.stringify(v); } catch {} } };
@@ -17,7 +17,7 @@ let S = { ...blank }, tick = 0, end = 0, busy = false, offer = null, fresh = fal
 
 function show() {
   const v = S.view, on = (id, y) => $(id).hidden = !y;
-  on("home", v === "home"); on("play", v === "play"); on("done", v === "done"); on("archive", v === "archive"); on("how", v !== "play" && v !== "archive"); on("top", v === "home" || v === "play");
+  on("home", v === "home"); on("play", v === "play"); on("done", v === "done"); on("archive", v === "archive"); on("how", v !== "play" && v !== "archive"); on("top", v === "home" || v === "play"); on("sky", v === "home"); on("down", v === "home");
   const small = v === "done" || v === "archive"; $("stage").style.height = small ? "440px" : ""; $("stage").style.minHeight = small ? "0" : "";
   document.body.style.background = v === "play" ? "#0b2c35" : "";
   if (v === "home" || v === "archive") { setScene(260, 4, [1, 1, 1, 1, 1, 1, 1], false, [60]); setStorm(.3, true); $("daily").textContent = store.get()[today()] ? "See today's result" : "Play today's seven"; }
@@ -104,6 +104,9 @@ async function archive() {
   } catch { $("dates").innerHTML = "<li>The list didn't load. Go home and try again.</li>"; }
 }
 $("dates").onclick = e => { const b = e.target.closest("button"); if (b) open(b.dataset.d); };
+// The floating arrow leads down to the rules and gets out of the way once you scroll
+$("down").onclick = () => $("how").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+addEventListener("scroll", () => $("down").classList.toggle("gone", scrollY > 40), { passive: true });
 $("daily").onclick = () => open(today());
 $("past").onclick = $("again").onclick = () => go("archive");
 $("mix").onclick = () => start(() => game.mix(today()), null);
