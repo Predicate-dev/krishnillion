@@ -16,9 +16,9 @@ const blank = { view: "home", prompts: [], got: [], date: null, open: false, lef
 let S = { ...blank }, tick = 0, end = 0, busy = false, offer = null, fresh = false;
 
 function show() {
-  const v = S.view, on = (id, y) => $(id).hidden = !y;
-  on("home", v === "home"); on("play", v === "play"); on("done", v === "done"); on("archive", v === "archive"); on("how", v !== "play" && v !== "archive"); on("top", v === "home" || v === "play"); on("sky", v === "home"); on("down", v === "home");
-  const small = v === "done" || v === "archive"; $("stage").style.height = small ? "440px" : ""; $("stage").style.minHeight = small ? "0" : "";
+  const v = S.view, on = (id, y) => $(id).hidden = !y, small = v === "done" || v === "archive";
+  on("home", v === "home"); on("play", v === "play"); on("done", v === "done"); on("archive", v === "archive"); on("how", v !== "play" && v !== "archive"); on("top", v === "home" || v === "play"); on("sky", v === "home"); on("mark", small); window.frame(small ? 50 : 0); on("down", v === "home");
+  $("stage").style.height = small ? "clamp(440px, 36vw, 60svh)" : ""; $("stage").style.minHeight = small ? "0" : "";
   document.body.style.background = v === "play" ? "#0b2c35" : "";
   if (v === "home" || v === "archive") { setScene(260, 4, [1, 1, 1, 1, 1, 1, 1], false, [60]); setStorm(.3, true); $("daily").textContent = store.get()[today()] ? "See today's result" : "Play today's seven"; }
   else { setScene(sum(S.got), S.got.length, S.got.map(g => g.name), fresh, S.got.map(g => g.pts)); if (!S.open) setStorm(0, true); }
@@ -110,7 +110,7 @@ addEventListener("scroll", () => $("down").classList.toggle("gone", scrollY > 40
 $("daily").onclick = () => open(today());
 $("past").onclick = $("again").onclick = () => go("archive");
 $("mix").onclick = () => start(() => game.mix(today()), null);
-$("quit").onclick = $("back").onclick = $("home2").onclick = () => go("home");
+$("quit").onclick = $("back").onclick = $("mark").onclick = $("home2").onclick = () => go("home");
 $("copy").onclick = async () => {
   const text = `Krishnillion, ${S.date ? nice(S.date) : "a mix"}: ${sum(S.got)}/700\n${S.got.map(g => g.name ? "▁▂▃▅▆█"[Math.max(0, [10, 15, 30, 60, 85, 100].indexOf(g.pts))] : "·").join("")}`;
   try { await navigator.clipboard.writeText(text); $("said").textContent = "Copied. No spoilers in it."; } catch { $("said").textContent = text; }

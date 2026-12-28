@@ -76,8 +76,13 @@ const looks = [man("#fff6df", "#c8346f", skin[0]), woman("#c8346f", "#f6b91c", s
 const crowd = [[16, 359, .56], [19, 367, .63], [21, 375, .7], [22, 383, .77], [22, 391, .84]].flatMap(([n, y, k], row) => Array.from({ length: n }, (_, i) => ({ x: 392 + (i + .5) * 416 / n + r(-5, 5), y: y + r(-2, 2), k, row, look: Math.floor(R() * looks.length), rank: R() * 5 + (4 - row) * .8 })));
 [...crowd].sort((a, b) => a.rank - b.rank).forEach((c, i) => c.rank = i);
 const bank = `<path d="M340 400Q360 356 404 352H796Q840 356 860 400z" fill="#276a43"/>`;
-const drops = (n, len) => { let rain = ""; for (let i = 0; i < n; i++) { const x = r(-40, 1240), y = r(-420, 420); rain += `M${x.toFixed()} ${y.toFixed()}l${-len * .3} ${len}`; if (y < 0) rain += `M${x.toFixed()} ${(y + 420).toFixed()}l${-len * .3} ${len}`; } return rain; };
+// Rain: three sheets, near to far, each a tile that repeats across the whole screen and falls along its own slant
+const drops = (n, len, w) => { let d = ""; for (let i = 0; i < n; i++) { const x = r(0, 300), y = r(0, 900); for (const a of [0, 300]) for (const b of [0, 900]) if ((!a || x < len / 3 + 4) && (!b || y > 900 - len - 4)) d += `M${(x + a).toFixed()} ${(y - b).toFixed()}l${(-len / 3).toFixed(1)} ${len}`; }
+  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="900"><path d="${d}" stroke="#b9dcdc" stroke-width="${w}" stroke-linecap="round" opacity=".5"/></svg>`)}")`; };
+[[46, 24, 1.3], [30, 42, 2], [30, 64, 2.6]].forEach((a, i) => document.querySelectorAll(".rain")[i].style.backgroundImage = drops(...a));
 const wave = (y, a, w) => { let d = `M-1800 ${y}`; for (let x = -1800; x < 3000; x += w) d += `q${w / 4} ${-a} ${w / 2} 0t${w / 2} 0`; return d + "V640H-1800z"; };
+const strike = i => `<g class="zap" style="animation-delay:${-(i * 1.05 % 3.5).toFixed(2)}s"><path d="M4 14L-12 46H1L-10 68L0 71L-16 98" stroke-width="3.2"/><path d="M1 46L15 58L10 72" stroke-width="2"/></g>`;
+const storm = (x, y, s, i) => `<g transform="translate(${x} ${y}) scale(${s})">${strike(i)}</g>` + swirl(x, y, s);
 const swirl = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-60 20Q-70-6-42-8Q-38-32-10-26Q8-42 28-24Q56-28 54 0Q74 10 58 22M-34 8Q-22-8-8 4Q-10 14-18 10M8 2Q22-12 34 2Q32 12 24 8" fill="#1d5663" stroke="#6fa9ae" stroke-width="2.5" stroke-linecap="round"/>`;
 // How far a score carries the hill, and how far the view pulls back to keep it in sight
 const height = p => 9.2 * p ** .98, zoom = lift => Math.min(1, 400 / (345 + lift));
@@ -93,18 +98,17 @@ const art = {
 };
 const skies = Object.entries(art).map(([p, d]) => { const h = height(+p), k = 1 / zoom(h), y = 292 - SIT - 60 - h;
   return `<g class="sky" data-p="${p}"><g transform="translate(600 ${y}) scale(${k})">${d}<g transform="translate(-160 82) scale(15)"><text>${p}</text></g><path d="M-160 88H-126" stroke="#fff6df" stroke-width="2"/></g></g>`; }).join("");
+document.querySelectorAll("#sky .c").forEach((c, i) => c.insertAdjacentHTML("afterbegin", strike(i)));
 document.getElementById("scene").innerHTML = `<style>
 #krishna{transform-origin:0 0}.cam{transform-origin:600px 420px}#petals ellipse{animation:petal 3.2s linear infinite}@keyframes petal{from{transform:translate(0,-60px) rotate(0)}to{transform:translate(40px,480px) rotate(400deg)}}#petals{opacity:0;transition:opacity .4s}
-.rain{animation:rain 1.1s linear infinite;transition:opacity .5s}@keyframes rain{from{transform:translate(0,0)}to{transform:translate(0,420px)}}
 #sun{transition:transform 2s,opacity 1.5s}.sky{opacity:0;transition:opacity .5s}.sky text{font:700 1px Mukta,sans-serif;fill:#fff6df}.stick{transition:transform .7s}
 #flash{opacity:0}#flash.on{animation:flash .9s ease-out}@keyframes flash{0%{opacity:0}12%{opacity:.75}100%{opacity:0}}
 .folk{transition:transform 2.6s cubic-bezier(.3,.2,.4,1),opacity .4s}.folk.out{transform:translateX(var(--from));opacity:0;transition:none}.folk.walk .step{animation:step .36s ease-in-out 7 alternate}@keyframes step{to{transform:translateY(-3px)}}
 .more{transition:transform 1.5s cubic-bezier(.2,.6,.3,1),opacity .3s}.more.out{transform:translateX(var(--from));opacity:0;transition:none}
 .sea{transition:transform .35s linear}.sea.drain{transition:transform 1.8s cubic-bezier(.4,0,.3,1)}.swell{animation:swell 3.4s linear infinite}.swell.b{animation-duration:5s;animation-direction:reverse}@keyframes swell{to{transform:translateX(120px)}}</style>
 <g id="sun"><circle cx="745" cy="66" r="34" fill="#f6b91c"/><circle cx="745" cy="66" r="44" fill="none" stroke="#f6b91c" stroke-width="3" stroke-dasharray="4 9"/></g>
-<g class="cam">${[[180,120,1.2],[360,70,.9],[850,90,1.1],[1040,140,1.3],[60,230,1],[1150,260,1]].map(a => swirl(...a)).join("")}${skies}</g>
+<g class="cam">${[[180,120,1.2],[360,70,.9],[850,90,1.1],[1040,140,1.3],[60,230,1],[1150,260,1]].map((a, i) => storm(...a, i + 4)).join("")}${skies}</g>
 <g id="flash"><rect width="1200" height="420" fill="#d8efef" opacity=".35"/><path d="M345 40L318 118H338L306 206L322 214L282 316" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M880 20L902 96H884L922 190L906 196L934 290" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>
-${[[130, 24, 1.6], [170, 34, 2], [230, 46, 2.4]].map(([n, l, w]) => `<g class="rain"><path d="${drops(n, l)}" stroke="#b9dcdc" stroke-width="${w}" opacity=".6"/></g>`).join("")}
 <g class="cam"><rect x="-1800" y="396" width="4800" height="200" fill="#2f7a4d"/>
 <g class="sea" data-k=".8"><g class="swell b"><path d="${wave(414, 6, 120)}" fill="#1d5f78"/></g></g>
 <g id="hill"><g id="shelter"><path d="M${612 - HALF} ${BASE - 24}H${588 + HALF}V580H${612 - HALF}z" fill="#f6b91c"/>
@@ -116,7 +120,7 @@ ${crowd.map(c => `<g class="more out" data-rank="${c.rank}" style="--from:${c.x 
 ${folk.map((p, i) => p[2] ? "" : person(p, i)).join("")}${stickX.map(boy).join("")}${cow(782, .75, -1, "#e9c9a0")}${cow(418, .75, 1)}
 <g transform="translate(588 ${GROUND})">${krishna}</g>
 ${folk.map((p, i) => p[2] ? person(p, i) : "").join("")}
-<path d="${Array.from({ length: 80 }, (_, i) => `M${i * 15 + 4} 416l3-7 3 7`).join("")}" stroke="#9ccf6a" stroke-width="1.5" fill="none"/>
+<path d="${Array.from({ length: 240 }, (_, i) => `M${i * 15 - 1196} 416l3-7 3 7`).join("")}" stroke="#9ccf6a" stroke-width="1.5" fill="none"/>
 <g class="sea" data-k="1"><g class="swell"><path d="${wave(424, 5, 120)}" fill="#2b7f9c" opacity=".8"/><path d="${wave(424, 5, 120).replace(/V640.*/, "")}" fill="none" stroke="#d8efef" stroke-width="2.5"/></g><g class="swell b"><path d="${wave(438, 4, 60).replace(/V640.*/, "")}" fill="none" stroke="#8cc4d2" stroke-width="2"/></g></g></g>
 <g id="petals">${Array.from({ length: 46 }, (_, i) => `<ellipse cx="${(i * 97 + 13) % 640 + 280}" cy="0" rx="4" ry="7" fill="${["#e2719c", "#fff6df", "#f6b91c"][i % 3]}" style="animation-delay:${-(i * .37 % 3.2).toFixed(2)}s"/>`).join("")}</g>`;
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], st = all(".stick"), people = all(".folk"), more = all(".more").sort((a, b) => a.dataset.rank - b.dataset.rank), falls = all(".rain"), seas = all(".sea");
@@ -166,8 +170,12 @@ window.setStorm = (p, drain) => {
   gloom = clear ? 0 : p; paint();
   const rise = clear ? 0 : 56 * p ** 1.2;
   seas.forEach(e => { e.classList.toggle("drain", !!drain); e.style.transform = `translateY(${-rise * e.dataset.k}px)`; });
-  $("#stage").style.setProperty("--storm-p", clear || drain && !p ? 0 : (.12 + p * .33).toFixed(2));
+  $("#stage").classList.toggle("storming", !clear && p > 0);
   // at most one soft flash every three seconds
   if (p > .55 && !calm && Date.now() - bolt > 3000 + 1500 * (1 - p)) { bolt = Date.now(); const f = $("#flash"); f.classList.remove("on"); f.getBoundingClientRect(); f.classList.add("on"); }
 };
+// Keep the whole hill in view. On a wide, short space the view widens instead of cropping the top. room: extra sky above the hill
+let room = 0; const scene = $("#scene"), fit = () => { const b = scene.getBoundingClientRect(); if (!b.height) return; const h = 420 + room, w = Math.max(1200, h * b.width / b.height); scene.setAttribute("viewBox", `${600 - w / 2} ${-room} ${w} ${h}`); };
+window.frame = r => { room = r; fit(); };
+new ResizeObserver(fit).observe(scene);
 }
