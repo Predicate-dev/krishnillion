@@ -36,7 +36,7 @@ const open = date => { const h = store.get()[date]; if (h) { S = { ...blank, vie
 
 function dots() {
   $("days").innerHTML = S.prompts.map((_, i) => `<i class="${i < S.got.length ? (S.got[i].name ? "hit" : "miss") : i === S.got.length && S.open ? "now" : ""}"></i>`).join("");
-  $("days").setAttribute("aria-label", `Prompt ${Math.min(7, S.got.length + (S.open ? 1 : 0))} of 7`);
+  const n = Math.min(7, S.got.length + (S.open ? 1 : 0)); $("day").textContent = `Day ${n}`; $("days").setAttribute("aria-label", `Day ${n} of 7`);
 }
 const hint = (text, fix) => { $("hint").textContent = text; if (fix) { const b = document.createElement("span"); b.className = "fix"; b.textContent = fix; $("hint").prepend(b); } $("send").textContent = fix ? "Confirm" : "Answer"; };
 async function ask() {
@@ -67,7 +67,7 @@ function card() {
   if (g.name) count(g.pts); else $("gotPts").textContent = $("gotTier").textContent = "";
   if (fresh) { fresh = false; count(0); climb(g.pts, sum(S.got), count); }
   $("gotNote").textContent = g.name ? g.note : "The hill hasn't dropped. Krishna is still holding it."; also(g);
-  $("next").textContent = S.got.length < 7 ? "Next prompt" : "See how high it went";
+  $("next").textContent = S.got.length < 7 ? "Next day" : "See how high it went";
 }
 async function submit(text) {
   if (!S.open || busy) return; busy = true; const at = S.got.length, S0 = S; let r;

@@ -36,6 +36,7 @@ form{display:flex;gap:8px}
 form button{height:54px}
 #answer.no{animation:no .3s}@keyframes no{25%{translate:-8px}75%{translate:8px}}
 #clock{height:6px;background:#ffffff2e;border-radius:3px;margin-top:12px;overflow:hidden}#clock i{display:block;height:100%;width:100%;background:var(--haldi);transform-origin:left}
+.lead{display:flex;flex-direction:column;gap:5px}#day{font-size:18px;line-height:1.1}
 #secs{font-weight:700;font-variant-numeric:tabular-nums;font-size:20px}
 #hint{min-height:3em;padding-top:6px}
 #card .big{font-size:clamp(34px,9vw,52px);margin-top:10px}
@@ -46,7 +47,7 @@ form button{height:54px}
 <div id="top">
 <section id="home"><h1>Krishnillion</h1><p>Seven prompts a day about Krishna and the world of shastra. The answer nobody else thinks of lifts the hill highest.</p>
 <div class="row"><button id="daily">Play today's seven</button><button id="past" class="alt">Previous days</button></div><p id="trouble" role="alert" style="font-size:16px;margin:8px 0 0"></p></section>
-<section id="play" hidden><div class="bar"><div id="days" role="img"></div><span id="secs"></span><button id="quit" class="alt">Leave</button></div>
+<section id="play" hidden><div class="bar"><div class="lead"><b id="day"></b><div id="days" role="img"></div></div><span id="secs"></span><button id="quit" class="alt">Leave</button></div>
 <div id="ask"><h2 id="prompt"></h2><form id="form" autocomplete="off"><input id="answer" aria-label="Your answer" placeholder="Type one answer" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="60"><button id="send">Answer</button></form>
 <div id="clock"><i></i></div><p id="hint" aria-live="polite"></p></div>
 <div id="card" hidden><p class="big" id="gotName"></p><p class="pts"><span id="gotPts"></span><span id="gotTier"></span></p><p id="gotNote"></p><p class="also" id="also"></p><button id="next">Next day</button></div></section>
