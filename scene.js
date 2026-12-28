@@ -80,7 +80,7 @@ const bank = `<path d="M340 400Q360 356 404 352H796Q840 356 860 400z" fill="#276
 const drops = (n, len, w) => { let d = ""; for (let i = 0; i < n; i++) { const x = r(0, 300), y = r(0, 900); for (const a of [0, 300]) for (const b of [0, 900]) if ((!a || x < len / 3 + 4) && (!b || y > 900 - len - 4)) d += `M${(x + a).toFixed()} ${(y - b).toFixed()}l${(-len / 3).toFixed(1)} ${len}`; }
   return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="900"><path d="${d}" stroke="#b9dcdc" stroke-width="${w}" stroke-linecap="round" opacity=".5"/></svg>`)}")`; };
 [[46, 24, 1.3], [30, 42, 2], [30, 64, 2.6]].forEach((a, i) => document.querySelectorAll(".rain")[i].style.backgroundImage = drops(...a));
-const wave = (y, a, w) => { let d = `M-1800 ${y}`; for (let x = -1800; x < 3000; x += w) d += `q${w / 4} ${-a} ${w / 2} 0t${w / 2} 0`; return d + "V640H-1800z"; };
+const wave = (y, a, w) => { let d = `M-1800 ${y}`; for (let x = -1800; x < 3000; x += w) d += `q${w / 4} ${-a} ${w / 2} 0t${w / 2} 0`; return d + "V2400H-1800z"; };
 const strike = i => `<g class="zap" style="animation-delay:${-(i * 1.05 % 3.5).toFixed(2)}s"><path d="M4 14L-12 46H1L-10 68L0 71L-16 98" stroke-width="3.2"/><path d="M1 46L15 58L10 72" stroke-width="2"/></g>`;
 const storm = (x, y, s, i) => `<g transform="translate(${x} ${y}) scale(${s})">${strike(i)}</g>` + swirl(x, y, s);
 const swirl = (x, y, s) => `<path transform="translate(${x} ${y}) scale(${s})" d="M-60 20Q-70-6-42-8Q-38-32-10-26Q8-42 28-24Q56-28 54 0Q74 10 58 22M-34 8Q-22-8-8 4Q-10 14-18 10M8 2Q22-12 34 2Q32 12 24 8" fill="#1d5663" stroke="#6fa9ae" stroke-width="2.5" stroke-linecap="round"/>`;
@@ -109,19 +109,19 @@ document.getElementById("scene").innerHTML = `<style>
 <g id="sun"><circle cx="745" cy="66" r="34" fill="#f6b91c"/><circle cx="745" cy="66" r="44" fill="none" stroke="#f6b91c" stroke-width="3" stroke-dasharray="4 9"/></g>
 <g class="cam">${[[180,120,1.2],[360,70,.9],[850,90,1.1],[1040,140,1.3],[60,230,1],[1150,260,1]].map((a, i) => storm(...a, i + 4)).join("")}${skies}</g>
 <g id="flash"><rect width="1200" height="420" fill="#d8efef" opacity=".35"/><path d="M345 40L318 118H338L306 206L322 214L282 316" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><path d="M880 20L902 96H884L922 190L906 196L934 290" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g>
-<g class="cam"><rect x="-1800" y="396" width="4800" height="200" fill="#2f7a4d"/>
+<g class="cam"><rect x="-1800" y="396" width="4800" height="2000" fill="#2f7a4d"/>
 <g class="sea" data-k=".8"><g class="swell b"><path d="${wave(414, 6, 120)}" fill="#1d5f78"/></g></g>
 <g id="hill"><g id="shelter"><path d="M${612 - HALF} ${BASE - 24}H${588 + HALF}V580H${612 - HALF}z" fill="#f6b91c"/>
 ${stickX.map(x => `<path class="stick" d="M${x} ${BASE}V${BASE + 165}" stroke="#7a3b1c" stroke-width="5" stroke-linecap="round"/>`).join("")}</g>
 <clipPath id="lip"><path d="${lip}"/></clipPath><clipPath id="low"><path d="M0 ${BASE - 24}H1200V600H0z"/></clipPath><path d="${under}" clip-path="url(#low)" fill="#4a3423"/><g clip-path="url(#lip)">${rocks}</g></g>
 <defs>${looks.map((l, i) => `<g id="look${i}">${l}</g>`).join("")}</defs>${bank}
 ${crowd.map(c => `<g class="more out" data-rank="${c.rank}" style="--from:${c.x < 600 ? -420 : 420}px"><use href="#look${c.look}" transform="translate(${c.x.toFixed(1)} ${c.y.toFixed(1)}) scale(${c.x < 600 ? c.k : -c.k} ${c.k})"/></g>`).join("")}
-<rect x="-1800" y="399" width="4800" height="200" fill="#2f7a4d"/>
+<rect x="-1800" y="399" width="4800" height="2000" fill="#2f7a4d"/>
 ${folk.map((p, i) => p[2] ? "" : person(p, i)).join("")}${stickX.map(boy).join("")}${cow(782, .75, -1, "#e9c9a0")}${cow(418, .75, 1)}
 <g transform="translate(588 ${GROUND})">${krishna}</g>
 ${folk.map((p, i) => p[2] ? person(p, i) : "").join("")}
 <path d="${Array.from({ length: 240 }, (_, i) => `M${i * 15 - 1196} 416l3-7 3 7`).join("")}" stroke="#9ccf6a" stroke-width="1.5" fill="none"/>
-<g class="sea" data-k="1"><g class="swell"><path d="${wave(424, 5, 120)}" fill="#2b7f9c" opacity=".8"/><path d="${wave(424, 5, 120).replace(/V640.*/, "")}" fill="none" stroke="#d8efef" stroke-width="2.5"/></g><g class="swell b"><path d="${wave(438, 4, 60).replace(/V640.*/, "")}" fill="none" stroke="#8cc4d2" stroke-width="2"/></g></g></g>
+<g class="sea" data-k="1"><g class="swell"><path d="${wave(424, 5, 120)}" fill="#2b7f9c" opacity=".8"/><path d="${wave(424, 5, 120).replace(/V2400.*/, "")}" fill="none" stroke="#d8efef" stroke-width="2.5"/></g><g class="swell b"><path d="${wave(438, 4, 60).replace(/V2400.*/, "")}" fill="none" stroke="#8cc4d2" stroke-width="2"/></g></g></g>
 <g id="petals">${Array.from({ length: 46 }, (_, i) => `<ellipse cx="${(i * 97 + 13) % 640 + 280}" cy="0" rx="4" ry="7" fill="${["#e2719c", "#fff6df", "#f6b91c"][i % 3]}" style="animation-delay:${-(i * .37 % 3.2).toFixed(2)}s"/>`).join("")}</g>`;
 const $ = s => document.querySelector(s), all = s => [...document.querySelectorAll(s)], st = all(".stick"), people = all(".folk"), more = all(".more").sort((a, b) => a.dataset.rank - b.dataset.rank), falls = all(".rain"), seas = all(".sea");
 const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -133,7 +133,8 @@ const hex = c => [1, 3, 5].map(i => parseInt(c.substr(i, 2), 16)), mix = (a, b, 
 const TONE = [[0, "#12404a"], [10, "#17505c"], [15, "#1b6478"], [30, "#24709a"], [60, "#4d2c70"], [85, "#1d1645"], [100, "#8d1f55"]].map(([p, c]) => [p, hex(c)]);
 const tone = p => { let i = 1; while (i < TONE.length - 1 && p > TONE[i][0]) i++; const [a, x] = TONE[i - 1], [b, y] = TONE[i]; return mix(x, y, Math.min(1, Math.max(0, (p - a) / (b - a)))); };
 let clear = false, bolt = 0, gloom = 0, high = 0, lift = 0, run = 0;
-const paint = () => { $("#stage").style.background = `rgb(${mix(tone(high), [5, 22, 28], gloom * .75)})`; };
+// the page behind takes the same color, so the strip by the phone's clock is sky too
+const paint = () => { document.body.style.background = $("#stage").style.background = `rgb(${mix(tone(high), [5, 22, 28], gloom * .75)})`; };
 const place = l => { lift = l; const z = zoom(l < 60 ? 0 : l - Math.max(0, 60 - (l - 60) * .6));
   $("#hill").style.transform = `translateY(${-SIT - l}px)`; $("#krishna").style.transform = `scale(${(REACH + l) / REACH})`; $("#shelter").style.opacity = Math.max(0, Math.min(1, 1 - (l - 70) / 60)); cams.forEach(c => c.style.transform = `scale(${z})`); };
 const tween = (ms, f) => new Promise(ok => { const id = ++run, t0 = performance.now(); if (calm) { f(1); return ok(true); }
@@ -175,7 +176,7 @@ window.setStorm = (p, drain) => {
   if (p > .55 && !calm && Date.now() - bolt > 3000 + 1500 * (1 - p)) { bolt = Date.now(); const f = $("#flash"); f.classList.remove("on"); f.getBoundingClientRect(); f.classList.add("on"); }
 };
 // Keep the whole hill in view. On a wide, short space the view widens instead of cropping the top. room: extra sky above the hill
-let room = 0; const scene = $("#scene"), fit = () => { const b = scene.getBoundingClientRect(); if (!b.height) return; const h = 420 + room, w = Math.max(1200, h * b.width / b.height); scene.setAttribute("viewBox", `${600 - w / 2} ${-room} ${w} ${h}`); };
+let room = 0; const scene = $("#scene"), fit = () => { const b = scene.getBoundingClientRect(); if (!b.height) return; const under = parseFloat(getComputedStyle($("#stage")).getPropertyValue("--under")) || 0, h = (420 + room) * b.height / Math.max(1, b.height - under), w = Math.max(1200, h * b.width / b.height); scene.setAttribute("viewBox", `${600 - w / 2} ${-room} ${w} ${h}`); };
 window.frame = r => { room = r; fit(); };
 new ResizeObserver(fit).observe(scene);
 }

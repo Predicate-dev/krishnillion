@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Krishnillion</title>
 <meta name="claude:search" content="A Krishna pastimes and Hindu scripture trivia game in the style of Krillion, covering the Vedas, Upanishads, Puranas, Ramayana, Mahabharata and Gita. Players answer seven open prompts with 25 seconds each, and rarer correct answers lift Govardhan Hill higher. Includes a daily round of seven, spelling correction, an archive of previous days, and a storm scene drawn like a miniature painting.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;600;700&family=VT323&display=swap">
@@ -8,7 +8,7 @@
 /* Basohli miniature: monsoon teal sky, sandstone hill, flat haldi ground */
 :root{color-scheme:light;--storm:#12404a;--deep:#0b2c35;--haldi:#f6b91c;--rani:#c8346f;--milk:#fff6df;--ink:#2a1230;--leaf:#2f7a4d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--haldi);color:var(--ink);font:17px/1.5 Mukta,"Noto Sans",sans-serif;overflow-x:clip}
+body{margin:0;background:var(--storm);color:var(--ink);font:17px/1.5 Mukta,"Noto Sans",sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:VT323,monospace;font-weight:400;line-height:1;margin:0;text-wrap:balance}
 p{margin:0}button,input{font:inherit;color:inherit}
 button{cursor:pointer;min-height:48px;border:0;border-radius:6px;padding:8px 20px;font-weight:700;background:var(--haldi);color:var(--ink)}
@@ -22,7 +22,8 @@ button.dark{background:var(--ink);color:var(--milk)}
 </style></head><body>
 <style>
 #stage{background:var(--storm);color:var(--milk);display:flex;flex-direction:column;height:100vh;height:100svh;min-height:600px;overflow:hidden}
-#stage{position:relative}#rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}.rain{position:absolute;inset:-900px -300px 0 0;background-size:300px 900px;transition:opacity .5s;animation:rain 1.7s linear infinite}.rain:nth-child(2){animation-duration:1.35s}.rain:nth-child(3){animation-duration:1.05s}@keyframes rain{to{transform:translate(-300px,900px)}}#stage.typing{height:calc(100svh - 300px);min-height:430px}#stage.typing #scene{min-height:130px}#scene{position:relative}
+/* --under: extra river below the fold on phones, so a see-through browser toolbar sits over water, not over the next section */
+@media (pointer:coarse){#stage{--under:130px;height:calc(100svh + var(--under))}}#stage.short,#stage.typing{--under:0px}#stage{position:relative}#rain{position:absolute;inset:0;overflow:hidden;pointer-events:none}.rain{position:absolute;inset:-900px -300px 0 0;background-size:300px 900px;transition:opacity .5s;animation:rain 1.7s linear infinite}.rain:nth-child(2){animation-duration:1.35s}.rain:nth-child(3){animation-duration:1.05s}@keyframes rain{to{transform:translate(-300px,900px)}}#stage.typing{height:calc(100svh - 300px);min-height:430px}#stage.typing #scene{min-height:130px}#scene{position:relative}
 /* Storm clouds and lightning around the title, home screen only */
 #sky{position:absolute;inset:0 0 auto;height:330px;pointer-events:none;overflow:hidden}
 #sky svg{position:absolute;overflow:visible}#sky .c{animation:drift 13s ease-in-out infinite alternate}#sky .c.r{animation-duration:17s;animation-direction:alternate-reverse}@keyframes drift{from{transform:translateX(-14px)}to{transform:translateX(18px)}}
@@ -75,7 +76,7 @@ form button{height:54px}
 </main>
 <button id="down" aria-label="Scroll down to how it works"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M4 8l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <style>
-#done{background:var(--haldi)}#done .big{font-size:clamp(56px,15vw,96px)}
+#done,#archive,#how{min-height:60svh}#done{background:var(--haldi)}#done .big{font-size:clamp(56px,15vw,96px)}
 #done ol{list-style:none;margin:24px 0;padding:0}
 #done li{padding:14px 0;border-top:2px solid var(--ink)}
 #done li b{font-size:20px}#done li .l{display:flex;justify-content:space-between;gap:12px;align-items:baseline}

@@ -17,9 +17,8 @@ let S = { ...blank }, tick = 0, end = 0, busy = false, offer = null, fresh = fal
 
 function show() {
   const v = S.view, on = (id, y) => $(id).hidden = !y, small = v === "done" || v === "archive";
-  on("home", v === "home"); on("play", v === "play"); on("done", v === "done"); on("archive", v === "archive"); on("how", v !== "play" && v !== "archive"); on("top", v === "home" || v === "play"); on("sky", v === "home"); on("mark", small); window.frame(small ? 50 : 0); on("down", v === "home");
+  on("home", v === "home"); on("play", v === "play"); on("done", v === "done"); on("archive", v === "archive"); on("how", v !== "play" && v !== "archive"); on("top", v === "home" || v === "play"); on("sky", v === "home"); on("mark", small); $("stage").classList.toggle("short", small); window.frame(small ? 50 : 0); on("down", v === "home");
   $("stage").style.height = small ? "clamp(440px, 36vw, 60svh)" : ""; $("stage").style.minHeight = small ? "0" : "";
-  document.body.style.background = v === "play" ? "#0b2c35" : "";
   if (v === "home" || v === "archive") { setScene(260, 4, [1, 1, 1, 1, 1, 1, 1], false, [60]); setStorm(.3, true); $("daily").textContent = store.get()[today()] ? "See today's result" : "Play today's seven"; }
   else { setScene(sum(S.got), S.got.length, S.got.map(g => g.name), fresh, S.got.map(g => g.pts)); if (!S.open) setStorm(0, true); }
   if (v === "play") S.open ? ask() : card();
