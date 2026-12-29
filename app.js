@@ -104,7 +104,7 @@ async function fill() {
   const get = is => Promise.all(is.map(i => S0.prompts[i].pass ? game.reveal(S0.prompts[i].pass).then(r => put(i, r)).catch(() => {}) : 0)), draw = () => { if (S === S0 && S.view === "done") finish(); };
   await get(lacking()); draw(); if (!lacking().length) return $("wait").textContent = "";
   const say = t => { if (S === S0) $("wait").textContent = t; }; say("Loading every answer for this day. It takes about 25 seconds.");
-  try { const asked = await Promise.all((await game.day(S0.date)).map(t => game.ask(t))); for (const i of lacking()) { const a = asked.find(a => a.q === S0.prompts[i].q); if (a) S0.prompts[i].pass = a.pass; }
+  try { const asked = await Promise.all((await game.day(S0.date)).map(t => game.ask(t))); for (const i of lacking()) { const a = asked.find(a => a.q === S0.prompts[i].q) || asked[i]; if (a) S0.prompts[i].pass = a.pass; }
     await new Promise(ok => setTimeout(ok, 25500)); await get(lacking()); if (S === S0) keep(); draw(); say(""); } catch { say("The other answers didn't load. Open this day again to retry."); }
 }
 function finish() {
