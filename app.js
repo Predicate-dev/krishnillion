@@ -32,7 +32,7 @@ async function start(load, date) {
   try { const prompts = (await load()).map(ticket => ({ ticket })); if (!prompts.length) throw 0; S = { ...blank, view: "play", prompts, date, open: true, got: [], no: [] }; busy = false; show(); scrollTo(0, 0); }
   catch { busy = false; if (S.view === "archive") $("dates").innerHTML = "<li>That didn't load. Try again in a moment.</li>"; else $("trouble").textContent = "That day didn't load. Check your connection and try again."; }
 }
-const open = date => { const h = store.get()[date]; if (h) { S = { ...blank, view: "done", prompts: h.prompts, got: h.got, date }; show(); scrollTo(0, 0); } else start(() => game.day(date), date); };
+const open = date => { const h = store.get()[date]; if (h) { S = { ...blank, view: "done", prompts: h.prompts, got: h.got, date }; $("wait").textContent = ""; show(); scrollTo(0, 0); fill(); } else start(() => game.day(date), date); };
 
 function dots() {
   $("days").innerHTML = S.prompts.map((_, i) => `<i class="${i < S.got.length ? (S.got[i].name ? "hit" : "miss") : i === S.got.length && S.open ? "now" : ""}"></i>`).join("");
@@ -83,7 +83,7 @@ $("form").onsubmit = e => { e.preventDefault(); if (S.open && !S.prompts[S.got.l
 $("answer").oninput = () => { if (offer) { offer = null; hint(""); } };
 // On a phone the keyboard covers the bottom half, so the scene shrinks to stay in view while typing
 if (matchMedia("(pointer:coarse)").matches) { $("answer").onfocus = () => $("stage").classList.add("typing"); $("answer").onblur = () => $("stage").classList.remove("typing"); }
-const keep = () => { const h = store.get(); h[S.date] = { prompts: S.prompts.map(p => ({ q: p.q })), got: S.got }; store.set(h); };
+const keep = () => { const h = store.get(); h[S.date] = { prompts: S.prompts.map(p => ({ q: p.q, pass: p.pass })), got: S.got.map(g => ({ ...g, reveal: g.reveal && { gem: g.reveal.gem } })) }; store.set(h); };
 $("next").onclick = () => {
   if (S.got.length < 7) { S.open = true; return show(); }
   if (S.date) keep();
@@ -92,15 +92,26 @@ $("next").onclick = () => {
 
 const verdict = t => t >= 560 ? "You could be giving the class." : t >= 450 ? "Hidden jewels all the way down." : t >= 350 ? "You've been reading closely." : t >= 250 ? "A steady hand on the stick." : t >= 150 ? "Good start. Now look past the first name that comes." : "Everyone starts with the famous ones.";
 // The last page: how high each day went, then every prompt with answers from each level, yours marked
+const FEW = 12, names = l => l.length <= FEW + 3 ? l.join(", ") : `${l.slice(0, FEW).join(", ")}<span hidden>, ${l.slice(FEW).join(", ")}</span> <button class="rest">+ ${(l.length - FEW).toLocaleString("en")} more</button>`;
 const ladder = g => { const r = g.reveal, mine = g.name && `<b class="you">${esc(g.name)}</b>`; if (!r) return mine ? [[g.pts, [mine]]] : [];
   const rows = [[100, [r.gem.name]], ...(r.ladder || [])].map(([p, l]) => [p, l.filter(n => n !== g.name).map(esc)]);
-  if (mine) { let row = rows.find(x => x[0] === g.pts); if (!row) { rows.push(row = [g.pts, []]); rows.sort((x, y) => y[0] - x[0]); } row[1] = [mine, ...row[1].slice(0, 2)]; }
+  if (mine) { let row = rows.find(x => x[0] === g.pts); if (!row) { rows.push(row = [g.pts, []]); rows.sort((x, y) => y[0] - x[0]); } row[1].unshift(mine); }
   return rows; };
+// A saved day keeps only your answers. The full lists come from the server again each time, against the passes from when you played.
+// Days saved before passes were kept, or with passes the server no longer knows, start the clock again and wait it out.
+async function fill() {
+  const S0 = S, lacking = () => S0.got.map((g, i) => i).filter(i => !S0.got[i].reveal?.ladder), put = (i, r) => { if (r?.gem) S0.got[i].reveal = r; };
+  const get = is => Promise.all(is.map(i => S0.prompts[i].pass ? game.reveal(S0.prompts[i].pass).then(r => put(i, r)).catch(() => {}) : 0)), draw = () => { if (S === S0 && S.view === "done") finish(); };
+  await get(lacking()); draw(); if (!lacking().length) return $("wait").textContent = "";
+  const say = t => { if (S === S0) $("wait").textContent = t; }; say("Loading every answer for this day. It takes about 25 seconds.");
+  try { const asked = await Promise.all((await game.day(S0.date)).map(t => game.ask(t))); for (const i of lacking()) { const a = asked.find(a => a.q === S0.prompts[i].q); if (a) S0.prompts[i].pass = a.pass; }
+    await new Promise(ok => setTimeout(ok, 25500)); await get(lacking()); if (S === S0) keep(); draw(); say(""); } catch { say("The other answers didn't load. Open this day again to retry."); }
+}
 function finish() {
   const t = sum(S.got); $("when").textContent = S.date ? nice(S.date) : "A mix of previous days"; $("total").textContent = `${t} of 700`; $("verdict").textContent = verdict(t); $("said").textContent = "";
   $("climbs").innerHTML = S.got.map((g, i) => `<a href="#day${i + 1}" aria-label="Day ${i + 1}: ${g.pts} points"><b>${g.pts}</b><i style="height:${Math.max(3, g.pts * 1.1)}px;background:${shade(g.pts)}"></i><span>Day ${i + 1}</span></a>`).join("");
   $("list").innerHTML = S.prompts.map((p, i) => { const g = S.got[i], r = g.reveal;
-    return `<li id="day${i + 1}"><p class="d">Day ${i + 1}${g.name ? "" : ", no answer"}</p><h3>${esc(p.q)}</h3><dl>${ladder(g).map(([v, l]) => `<div${g.name && v === g.pts ? ' class="mine"' : ""}><dt style="background:${shade(v)}">${v}</dt><dd>${l.join(", ")}${v === 100 && r ? `<small>${esc(r.gem.note)}</small>` : ""}</dd></div>`).join("")}</dl></li>`; }).join("");
+    return `<li id="day${i + 1}"><p class="d">Day ${i + 1}${g.name ? "" : ", no answer"}</p><h3>${esc(p.q)}</h3><dl>${ladder(g).map(([v, l]) => `<div${g.name && v === g.pts ? ' class="mine"' : ""}><dt style="background:${shade(v)}">${v}</dt><dd>${names(l)}${v === 100 && r ? `<small>${esc(r.gem.note)}</small>` : ""}</dd></div>`).join("")}</dl></li>`; }).join("");
   $("appeal").hidden = !sample || !S.no.length; $("ruling").innerHTML = "";
 }
 async function archive() {
@@ -118,6 +129,7 @@ $("daily").onclick = () => open(today());
 $("past").onclick = $("again").onclick = () => go("archive");
 $("mix").onclick = () => start(() => game.mix(today()), null);
 $("quit").onclick = $("back").onclick = $("mark").onclick = $("home2").onclick = () => go("home");
+$("list").onclick = e => { const b = e.target.closest(".rest"); if (b) { b.previousElementSibling.hidden = false; b.remove(); } };
 $("copy").onclick = async () => {
   const text = `Krishnillion, ${S.date ? nice(S.date) : "a mix"}: ${sum(S.got)}/700\n${S.got.map(g => g.name ? "▁▂▃▅▆█"[Math.max(0, [10, 15, 30, 60, 85, 100].indexOf(g.pts))] : "·").join("")}`;
   try { await navigator.clipboard.writeText(text); $("said").textContent = "Copied. No spoilers in it."; } catch { $("said").textContent = text; }
@@ -133,7 +145,7 @@ $("appeal").onclick = async () => {
       const it = list[x.n]; if (!it) continue; const g = S.got[it[0]], up = x.valid === true && g.pts < 60; if (up) S.got[it[0]] = { name: it[1], pts: 60, note: "Accepted on review by Claude.", reveal: g.reveal };
       html += `<p><b>${esc(it[1])}</b>: ${x.valid === true ? (up ? "accepted for 60." : "correct, but you already scored at least that.") : "not accepted."} ${esc(x.why || "")}</p>`;
     }
-    S.no = []; if (S.date) { const h = store.get(); h[S.date] = { prompts: S.prompts, got: S.got }; store.set(h); }
+    S.no = []; if (S.date) keep();
     show(); $("ruling").innerHTML = html || "<p>No ruling came back.</p>";
   } catch (e) { $("ruling").textContent = e?.code === "rate_limited" ? "Claude is busy. Try again in a minute." : "The check didn't go through."; }
   b.disabled = false; b.textContent = "Ask Claude to review rejected answers";
