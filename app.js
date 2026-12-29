@@ -5,6 +5,7 @@ const $ = i => document.getElementById(i), SECS = 25;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`);
 // Six fixed levels, the same point values Krillion uses
 const TIERS = [[100, "One in a krishnillion"], [85, "Hidden jewel"], [60, "Radharani's favorite"], [30, "Well read"], [15, "Temple favorite"], [10, "Gopal Class"]];
+const SHADES = ["#2a1230", "#5a174a", "#8d1f55", "#a51f55", "#12404a", "#1d5663"], shade = p => SHADES[TIERS.findIndex(t => p >= t[0])] || "#2a12304d";
 const tier = p => TIERS.find(t => p >= t[0])[1];
 // Finished days live in this browser: { "2026-12-27": { prompts, got } }
 const store = { get() { try { return JSON.parse(localStorage.krishnillion || "{}"); } catch { return {}; } }, set(v) { try { localStorage.krishnillion = JSON.stringify(v); } catch {} } };
@@ -56,7 +57,7 @@ function beat() {
 function lock(answer, reveal) {
   clearInterval(tick); const i = S.got.length;
   S.got.push(answer ? { ...answer, reveal } : { name: null, pts: 0 }); S.open = false; S.left = SECS; offer = null; fresh = !!answer; show(); $("next").focus({ preventScroll: true });
-  if (!answer) game.reveal(S.prompts[i].pass).then(r => { if (S.got[i]) { S.got[i].reveal = r; if (S.view === "play" && S.got.length === i + 1 && !S.open) also(S.got[i]); } }).catch(() => {});
+  if (!answer) game.reveal(S.prompts[i].pass).then(r => { if (S.got[i]) { S.got[i].reveal = r; if (S.view === "play" && S.got.length === i + 1 && !S.open) also(S.got[i]); if (S.view === "done") finish(); if (S.view === "done" && S.date) keep(); } }).catch(() => {});
 }
 // After every prompt: the 100-pointer and its story
 const also = g => { const r = g.reveal, el = $("also"); el.textContent = ""; if (!r || g.pts === 100) return; const b = document.createElement("b"); b.textContent = `The 100-pointer: ${r.gem.name}. `; el.append(b, r.gem.note); };
@@ -82,17 +83,24 @@ $("form").onsubmit = e => { e.preventDefault(); if (S.open && !S.prompts[S.got.l
 $("answer").oninput = () => { if (offer) { offer = null; hint(""); } };
 // On a phone the keyboard covers the bottom half, so the scene shrinks to stay in view while typing
 if (matchMedia("(pointer:coarse)").matches) { $("answer").onfocus = () => $("stage").classList.add("typing"); $("answer").onblur = () => $("stage").classList.remove("typing"); }
+const keep = () => { const h = store.get(); h[S.date] = { prompts: S.prompts.map(p => ({ q: p.q })), got: S.got }; store.set(h); };
 $("next").onclick = () => {
   if (S.got.length < 7) { S.open = true; return show(); }
-  if (S.date) { const h = store.get(); h[S.date] ||= { prompts: S.prompts.map(p => ({ q: p.q })), got: S.got }; store.set(h); }
+  if (S.date) keep();
   S.view = "done"; show(); scrollTo(0, 0);
 };
 
 const verdict = t => t >= 560 ? "You could be giving the class." : t >= 450 ? "Hidden jewels all the way down." : t >= 350 ? "You've been reading closely." : t >= 250 ? "A steady hand on the stick." : t >= 150 ? "Good start. Now look past the first name that comes." : "Everyone starts with the famous ones.";
+// The last page: how high each day went, then every prompt with answers from each level, yours marked
+const ladder = g => { const r = g.reveal, mine = g.name && `<b class="you">${esc(g.name)}</b>`; if (!r) return mine ? [[g.pts, [mine]]] : [];
+  const rows = [[100, [r.gem.name]], ...(r.ladder || [])].map(([p, l]) => [p, l.filter(n => n !== g.name).map(esc)]);
+  if (mine) { let row = rows.find(x => x[0] === g.pts); if (!row) { rows.push(row = [g.pts, []]); rows.sort((x, y) => y[0] - x[0]); } row[1] = [mine, ...row[1].slice(0, 2)]; }
+  return rows; };
 function finish() {
   const t = sum(S.got); $("when").textContent = S.date ? nice(S.date) : "A mix of previous days"; $("total").textContent = `${t} of 700`; $("verdict").textContent = verdict(t); $("said").textContent = "";
+  $("climbs").innerHTML = S.got.map((g, i) => `<a href="#day${i + 1}" aria-label="Day ${i + 1}: ${g.pts} points"><b>${g.pts}</b><i style="height:${Math.max(3, g.pts * 1.1)}px;background:${shade(g.pts)}"></i><span>Day ${i + 1}</span></a>`).join("");
   $("list").innerHTML = S.prompts.map((p, i) => { const g = S.got[i], r = g.reveal;
-    return `<li>${esc(p.q)}<div class="l"><b>${esc(g.name || "No answer")}</b><b>${g.pts}</b></div><div class="m"><i style="width:${g.pts}%"></i></div>${g.pts === 100 ? `You found the 100-pointer. ${esc(g.note)}` : r ? `The 100-pointer: ${esc(r.gem.name)}. ${esc(r.gem.note)}` : ""}</li>`; }).join("");
+    return `<li id="day${i + 1}"><p class="d">Day ${i + 1}${g.name ? "" : ", no answer"}</p><h3>${esc(p.q)}</h3><dl>${ladder(g).map(([v, l]) => `<div${g.name && v === g.pts ? ' class="mine"' : ""}><dt style="background:${shade(v)}">${v}</dt><dd>${l.join(", ")}${v === 100 && r ? `<small>${esc(r.gem.note)}</small>` : ""}</dd></div>`).join("")}</dl></li>`; }).join("");
   $("appeal").hidden = !sample || !S.no.length; $("ruling").innerHTML = "";
 }
 async function archive() {
@@ -130,7 +138,7 @@ $("appeal").onclick = async () => {
   } catch (e) { $("ruling").textContent = e?.code === "rate_limited" ? "Claude is busy. Try again in a minute." : "The check didn't go through."; }
   b.disabled = false; b.textContent = "Ask Claude to review rejected answers";
 };
-$("tiers").innerHTML = TIERS.map(([p, n], i) => `<div style="width:${100 - i * 8}%;background:${["#2a1230", "#5a174a", "#8d1f55", "#a51f55", "#12404a", "#1d5663"][i]}"><span>${n}</span><span>${p}</span></div>`).join("");
+$("tiers").innerHTML = TIERS.map(([p, n], i) => `<div style="width:${100 - i * 8}%;background:${SHADES[i]}"><span>${n}</span><span>${p}</span></div>`).join("");
 const boot = d => { if (d?.view && d.prompts) S = d; show(); }, hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
 hot?.ready ? hot.ready(boot) : boot(hot?.data);
